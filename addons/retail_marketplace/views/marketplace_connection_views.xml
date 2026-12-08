@@ -53,6 +53,10 @@
                         <field name="client_id" password="True"/>
                         <field name="api_key" password="True"/>
                     </group>
+                    <group string="Демо-режим" invisible="marketplace_type != 'demo'">
+                        <field name="demo_scenario"/>
+                        <field name="demo_last_result"/>
+                    </group>
                     <notebook>
                         <page string="Сопоставления" name="mappings">
                             <field name="mapping_ids">

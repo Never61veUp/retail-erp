@@ -160,7 +160,7 @@ def _import_posting(connection, posting, run):
     order = _write_order(connection, sale_order, posting, mapped)
     order.action_confirm()
     attention = any(
-        move.state != "assigned"
+        move.product_uom_qty > move.quantity
         for picking in order.picking_ids
         for move in picking.move_ids
         if move.state != "cancel"

@@ -1,4 +1,5 @@
 from . import test_connection
+from . import test_demo_adapter
 from . import test_export
 from . import test_integration
 from . import test_mapping

@@ -48,6 +48,23 @@ class RetailMarketplaceConnection(models.Model):
         string="ID склада маркетплейса",
         help="Необязательный идентификатор склада на стороне маркетплейса.",
     )
+    demo_scenario = fields.Selection(
+        [
+            ("normal", "Успешный заказ"),
+            ("unmapped", "Несопоставленная карточка"),
+            ("shortage", "Нехватка остатка"),
+            ("cancelled", "Отмена заказа"),
+            ("item_error", "Ошибка по карточке"),
+        ],
+        string="Демо-сценарий",
+        default="normal",
+        help="Используется только демо-адаптером для проверки без реального API.",
+    )
+    demo_last_result = fields.Text(
+        string="Последние данные демо-выгрузки",
+        readonly=True,
+        copy=False,
+    )
     client_id = fields.Char(
         string="Client-Id",
         groups="base.group_system",
