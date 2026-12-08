@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_retail_marketplace_sync_run_list" model="ir.ui.view">
+        <field name="name">retail.marketplace.sync.run.list</field>
+        <field name="model">retail.marketplace.sync.run</field>
+        <field name="arch" type="xml">
+            <list
+                string="Журнал синхронизации"
+                create="false"
+                edit="false"
+                decoration-danger="state == 'error'"
+            >
+                <field name="started_at"/>
+                <field name="connection_id"/>
+                <field name="direction"/>
+                <field name="state" widget="badge"/>
+                <field name="processed"/>
+                <field name="failed"/>
+                <field name="finished_at" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_retail_marketplace_sync_run_form" model="ir.ui.view">
+        <field name="name">retail.marketplace.sync.run.form</field>
+        <field name="model">retail.marketplace.sync.run</field>
+        <field name="arch" type="xml">
+            <form string="Запуск синхронизации">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="connection_id" readonly="1"/>
+                            <field name="direction" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="started_at" readonly="1"/>
+                            <field name="finished_at" readonly="1"/>
+                            <field name="processed" readonly="1"/>
+                            <field name="failed" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Журнал">
+                        <field name="line_ids" nolabel="1">
+                            <list create="false" edit="false" decoration-danger="level == 'error'" decoration-warning="level == 'warning'">
+                                <field name="created_at"/>
+                                <field name="level" widget="badge"/>
+                                <field name="reference"/>
+                                <field name="message"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_retail_marketplace_sync_run_search" model="ir.ui.view">
+        <field name="name">retail.marketplace.sync.run.search</field>
+        <field name="model">retail.marketplace.sync.run</field>
+        <field name="arch" type="xml">
+            <search string="Журнал синхронизации">
+                <field name="connection_id"/>
+                <field name="direction"/>
+                <filter name="errors" string="С ошибками" domain="[('state', '=', 'error')]"/>
+                <filter name="done" string="Успешные" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="group_connection" string="Подключение" context="{'group_by': 'connection_id'}"/>
+                    <filter name="group_direction" string="Направление" context="{'group_by': 'direction'}"/>
+                    <filter name="group_state" string="Статус" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_retail_marketplace_sync_run" model="ir.actions.act_window">
+        <field name="name">Журнал синхронизации</field>
+        <field name="res_model">retail.marketplace.sync.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_retail_marketplace_sync_run_search"/>
+    </record>
+
+    <record id="view_retail_marketplace_sync_line_list" model="ir.ui.view">
+        <field name="name">retail.marketplace.sync.line.list</field>
+        <field name="model">retail.marketplace.sync.line</field>
+        <field name="arch" type="xml">
+            <list string="Строки журнала" create="false" edit="false">
+                <field name="created_at"/>
+                <field name="connection_id"/>
+                <field name="direction"/>
+                <field name="level" widget="badge"/>
+                <field name="reference"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_retail_marketplace_sync_line_search" model="ir.ui.view">
+        <field name="name">retail.marketplace.sync.line.search</field>
+        <field name="model">retail.marketplace.sync.line</field>
+        <field name="arch" type="xml">
+            <search string="Строки журнала">
+                <field name="reference"/>
+                <field name="connection_id"/>
+                <filter name="errors" string="Ошибки" domain="[('level', '=', 'error')]"/>
+                <filter name="warnings" string="Предупреждения" domain="[('level', '=', 'warning')]"/>
+                <group>
+                    <filter name="group_connection" string="Подключение" context="{'group_by': 'connection_id'}"/>
+                    <filter name="group_direction" string="Направление" context="{'group_by': 'direction'}"/>
+                    <filter name="group_level" string="Уровень" context="{'group_by': 'level'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_retail_marketplace_sync_line" model="ir.actions.act_window">
+        <field name="name">Строки журнала</field>
+        <field name="res_model">retail.marketplace.sync.line</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_retail_marketplace_sync_line_search"/>
+    </record>
+</odoo>

@@ -1,0 +1,30 @@
+from odoo.tests import Form, tagged
+
+from .common import MarketplaceCase
+
+
+@tagged("post_install", "-at_install")
+class TestMarketplaceViews(MarketplaceCase):
+    def test_actions_and_menus_exist(self):
+        for xmlid in (
+            "retail_marketplace.action_retail_marketplace_connection",
+            "retail_marketplace.action_retail_marketplace_mapping",
+            "retail_marketplace.action_retail_marketplace_sync_run",
+            "retail_marketplace.menu_retail_marketplace_root",
+        ):
+            self.assertTrue(self.env.ref(xmlid))
+
+    def test_connection_form_opens(self):
+        with Form(self.connection) as form:
+            form.name = "Marketplace test connection"
+
+    def test_mapping_form_opens(self):
+        mapping = self.env["retail.marketplace.mapping"].create(
+            {
+                "connection_id": self.connection.id,
+                "external_offer_id": "SKU-1",
+                "product_id": self.product.id,
+            }
+        )
+        with Form(mapping) as form:
+            form.external_offer_id = "SKU-1"

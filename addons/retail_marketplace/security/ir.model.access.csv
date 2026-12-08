@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_connection_user,retail.marketplace.connection user,model_retail_marketplace_connection,group_marketplace_user,1,0,0,0
+access_connection_manager,retail.marketplace.connection manager,model_retail_marketplace_connection,group_marketplace_manager,1,1,1,1
+access_mapping_user,retail.marketplace.mapping user,model_retail_marketplace_mapping,group_marketplace_user,1,0,0,0
+access_mapping_manager,retail.marketplace.mapping manager,model_retail_marketplace_mapping,group_marketplace_manager,1,1,1,1
+access_sync_run_user,retail.marketplace.sync.run user,model_retail_marketplace_sync_run,group_marketplace_user,1,0,0,0
+access_sync_run_manager,retail.marketplace.sync.run manager,model_retail_marketplace_sync_run,group_marketplace_manager,1,1,1,1
+access_sync_line_user,retail.marketplace.sync.line user,model_retail_marketplace_sync_line,group_marketplace_user,1,0,0,0
+access_sync_line_manager,retail.marketplace.sync.line manager,model_retail_marketplace_sync_line,group_marketplace_manager,1,1,1,1

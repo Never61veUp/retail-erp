@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem
+        id="menu_retail_marketplace_root"
+        name="Маркетплейсы"
+        parent="sale.sale_menu_root"
+        sequence="70"
+    />
+
+    <menuitem
+        id="menu_retail_marketplace_connections"
+        name="Подключения"
+        parent="menu_retail_marketplace_root"
+        action="action_retail_marketplace_connection"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_retail_marketplace_mappings"
+        name="Сопоставление товаров"
+        parent="menu_retail_marketplace_root"
+        action="action_retail_marketplace_mapping"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_retail_marketplace_runs"
+        name="Журнал синхронизации"
+        parent="menu_retail_marketplace_root"
+        action="action_retail_marketplace_sync_run"
+        sequence="30"
+    />
+
+    <menuitem
+        id="menu_retail_marketplace_lines"
+        name="Строки журнала"
+        parent="menu_retail_marketplace_root"
+        action="action_retail_marketplace_sync_line"
+        sequence="40"
+    />
+</odoo>
+

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_retail_marketplace_connection_list" model="ir.ui.view">
+        <field name="name">retail.marketplace.connection.list</field>
+        <field name="model">retail.marketplace.connection</field>
+        <field name="arch" type="xml">
+            <list string="Подключения маркетплейсов" decoration-danger="last_sync_state == 'error'">
+                <field name="name"/>
+                <field name="marketplace_type"/>
+                <field name="warehouse_id"/>
+                <field name="pricelist_id" optional="show"/>
+                <field name="last_sync_at" optional="show"/>
+                <field name="last_sync_state" widget="badge" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_retail_marketplace_connection_form" model="ir.ui.view">
+        <field name="name">retail.marketplace.connection.form</field>
+        <field name="model">retail.marketplace.connection</field>
+        <field name="arch" type="xml">
+            <form string="Подключение маркетплейса">
+                <header>
+                    <button
+                        name="action_sync"
+                        type="object"
+                        string="Синхронизировать"
+                        class="btn-primary"
+                        invisible="not active"
+                    />
+                    <field name="last_sync_state" widget="statusbar" statusbar_visible="done,error" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Например, Ozon FBS"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="marketplace_type" placeholder="ozon"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="remote_warehouse_id"/>
+                        </group>
+                        <group>
+                            <field name="warehouse_id"/>
+                            <field name="pricelist_id"/>
+                            <field name="partner_id"/>
+                            <field name="last_sync_at"/>
+                        </group>
+                    </group>
+                    <group string="Доступ к API" groups="base.group_system">
+                        <field name="client_id" password="True"/>
+                        <field name="api_key" password="True"/>
+                    </group>
+                    <notebook>
+                        <page string="Сопоставления" name="mappings">
+                            <field name="mapping_ids">
+                                <list create="false" editable="bottom">
+                                    <field name="external_offer_id"/>
+                                    <field name="name" optional="show"/>
+                                    <field name="product_id"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="source" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Журнал запусков" name="runs">
+                            <field name="run_ids">
+                                <list create="false" edit="false">
+                                    <field name="started_at"/>
+                                    <field name="direction"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="processed"/>
+                                    <field name="failed"/>
+                                    <field name="finished_at" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_retail_marketplace_connection_search" model="ir.ui.view">
+        <field name="name">retail.marketplace.connection.search</field>
+        <field name="model">retail.marketplace.connection</field>
+        <field name="arch" type="xml">
+            <search string="Подключения маркетплейсов">
+                <field name="name"/>
+                <field name="warehouse_id"/>
+                <filter name="active" string="Активные" domain="[('active', '=', True)]"/>
+                <filter name="inactive" string="Архив" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter name="errors" string="С ошибками" domain="[('last_sync_state', '=', 'error')]"/>
+                <group>
+                    <filter name="group_type" string="Маркетплейс" context="{'group_by': 'marketplace_type'}"/>
+                    <filter name="group_warehouse" string="Склад" context="{'group_by': 'warehouse_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_retail_marketplace_connection" model="ir.actions.act_window">
+        <field name="name">Подключения маркетплейсов</field>
+        <field name="res_model">retail.marketplace.connection</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_retail_marketplace_connection_search"/>
+    </record>
+</odoo>
