@@ -7,3 +7,7 @@ access_sync_run_user,retail.marketplace.sync.run user,model_retail_marketplace_s
 access_sync_run_manager,retail.marketplace.sync.run manager,model_retail_marketplace_sync_run,group_marketplace_manager,1,1,1,1
 access_sync_line_user,retail.marketplace.sync.line user,model_retail_marketplace_sync_line,group_marketplace_user,1,0,0,0
 access_sync_line_manager,retail.marketplace.sync.line manager,model_retail_marketplace_sync_line,group_marketplace_manager,1,1,1,1
+access_connection_system,retail.marketplace.connection system,model_retail_marketplace_connection,base.group_system,1,1,1,1
+access_mapping_system,retail.marketplace.mapping system,model_retail_marketplace_mapping,base.group_system,1,1,1,1
+access_sync_run_system,retail.marketplace.sync.run system,model_retail_marketplace_sync_run,base.group_system,1,1,1,1
+access_sync_line_system,retail.marketplace.sync.line system,model_retail_marketplace_sync_line,base.group_system,1,1,1,1
