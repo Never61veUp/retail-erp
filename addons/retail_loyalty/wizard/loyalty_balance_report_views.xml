@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_retail_loyalty_balance_report" model="ir.ui.view">
+        <field name="name">retail.loyalty.balance.report.form</field>
+        <field name="model">retail.loyalty.balance.report</field>
+        <field name="arch" type="xml">
+            <form string="Сводка розничных баллов">
+                <header>
+                    <button string="Сформировать" name="action_calculate" type="object" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="program_id" domain="[('company_id', '=', company_id), ('retail_managed', '=', True)]"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <field name="as_of"/>
+                        </group>
+                        <group string="Движения к дате отчёта">
+                            <field name="issued_points"/>
+                            <field name="used_points"/>
+                            <field name="refund_points"/>
+                            <field name="adjusted_points"/>
+                        </group>
+                        <group string="Сверка">
+                            <field name="ledger_points"/>
+                            <field name="available_points"/>
+                            <field name="reserved_points"/>
+                            <field name="card_delta" help="Рассчитывается для текущей даты."/>
+                        </group>
+                        <group string="Оценка скидок">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="point_value"/>
+                            <field name="discount_value"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_retail_loyalty_balance_report" model="ir.actions.act_window">
+        <field name="name">Сводка розничных баллов</field>
+        <field name="res_model">retail.loyalty.balance.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_retail_loyalty_balance_report"/>
+    </record>
+    <menuitem id="menu_retail_loyalty_balance_report" parent="point_of_sale.menu_point_rep"
+              action="action_retail_loyalty_balance_report" groups="point_of_sale.group_pos_manager" sequence="93"/>
+</odoo>

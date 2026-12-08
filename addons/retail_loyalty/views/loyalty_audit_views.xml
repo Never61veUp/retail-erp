@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_retail_loyalty_card_list" model="ir.ui.view">
+        <field name="name">loyalty.card.retail.list</field>
+        <field name="model">loyalty.card</field>
+        <field name="arch" type="xml">
+            <list string="Розничные бонусные карты" create="0" edit="0" delete="0">
+                <field name="partner_id"/>
+                <field name="program_id"/>
+                <field name="company_id"/>
+                <field name="points"/>
+                <button name="action_retail_adjust" type="object" string="Корректировать"
+                        groups="point_of_sale.group_pos_manager"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_retail_loyalty_cards" model="ir.actions.act_window">
+        <field name="name">Розничные бонусные карты</field>
+        <field name="res_model">loyalty.card</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_retail_loyalty_card_list"/>
+        <field name="domain">[('program_id.retail_managed', '=', True)]</field>
+    </record>
+    <record id="view_retail_loyalty_history_list" model="ir.ui.view">
+        <field name="name">loyalty.history.retail.list</field>
+        <field name="model">loyalty.history</field>
+        <field name="arch" type="xml">
+            <list string="Журнал розничных баллов" create="0" edit="0" delete="0">
+                <field name="retail_effective_at"/>
+                <field name="card_id"/>
+                <field name="company_id"/>
+                <field name="retail_operation"/>
+                <field name="retail_actor_id"/>
+                <field name="description"/>
+                <field name="issued"/>
+                <field name="used"/>
+                <field name="order_model" column_invisible="True"/>
+                <field name="order_id" optional="hide"/>
+                <field name="retail_original_order_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_retail_loyalty_history" model="ir.actions.act_window">
+        <field name="name">Журнал розничных баллов</field>
+        <field name="res_model">loyalty.history</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_retail_loyalty_history_list"/>
+        <field name="domain">[('retail_operation', '!=', False)]</field>
+    </record>
+    <menuitem id="menu_retail_loyalty_cards" parent="point_of_sale.menu_point_rep"
+              action="action_retail_loyalty_cards" groups="point_of_sale.group_pos_manager" sequence="91"/>
+    <menuitem id="menu_retail_loyalty_history" parent="point_of_sale.menu_point_rep"
+              action="action_retail_loyalty_history" groups="point_of_sale.group_pos_manager" sequence="92"/>
+    <record id="view_retail_loyalty_checkout_list" model="ir.ui.view">
+        <field name="name">retail.loyalty.checkout.list</field>
+        <field name="model">retail.loyalty.checkout</field>
+        <field name="arch" type="xml">
+            <list string="Резервы розничных скидок" create="0" edit="0" delete="0">
+                <field name="order_id"/>
+                <field name="card_id"/>
+                <field name="company_id"/>
+                <field name="reserved_at"/>
+                <field name="kind"/>
+                <field name="state"/>
+                <field name="points"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="discount"/>
+                <button name="action_confirm_cancel" type="object" string="Подтвердить отмену"
+                        invisible="state not in ('reserved', 'started')"
+                        confirm="Проверьте, что касса или терминал подтвердили отмену платежа."/>
+            </list>
+        </field>
+    </record>
+    <record id="action_retail_loyalty_checkouts" model="ir.actions.act_window">
+        <field name="name">Резервы розничных скидок</field>
+        <field name="res_model">retail.loyalty.checkout</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_retail_loyalty_checkout_list"/>
+        <field name="domain">[('state', 'in', ('reserved', 'started'))]</field>
+    </record>
+    <menuitem id="menu_retail_loyalty_checkouts" parent="point_of_sale.menu_point_rep"
+              action="action_retail_loyalty_checkouts" groups="point_of_sale.group_pos_manager" sequence="94"/>
+</odoo>

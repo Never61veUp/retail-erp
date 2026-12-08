@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="retail_loyalty.ControlButtons"
+       t-inherit="point_of_sale.ControlButtons"
+       t-inherit-mode="extension">
+        <xpath expr="//SelectPartnerButton" position="after">
+            <button t-if="!props.showRemainingButtons &amp;&amp; this.pos.config.retail_loyalty_enabled &amp;&amp; currentOrder?.getPartner()"
+                    t-att-class="buttonClass"
+                    t-on-click="clickRetailLoyalty">
+                Лояльность
+            </button>
+        </xpath>
+    </t>
+</templates>

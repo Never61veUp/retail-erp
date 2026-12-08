@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_retail_loyalty_rule_manager,retail.loyalty.rule.version manager,model_retail_loyalty_rule_version,point_of_sale.group_pos_manager,1,1,1,1
+access_retail_loyalty_adjustment_manager,retail.loyalty.adjustment manager,model_retail_loyalty_adjustment,point_of_sale.group_pos_manager,1,1,1,0
+access_retail_loyalty_balance_report_manager,retail.loyalty.balance.report manager,model_retail_loyalty_balance_report,point_of_sale.group_pos_manager,1,1,1,0
+access_retail_loyalty_checkout_manager,retail.loyalty.checkout manager,model_retail_loyalty_checkout,point_of_sale.group_pos_manager,1,0,0,0

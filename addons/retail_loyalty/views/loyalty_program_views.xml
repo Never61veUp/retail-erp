@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_retail_loyalty_program_list" model="ir.ui.view">
+        <field name="name">loyalty.program.retail.list</field>
+        <field name="model">loyalty.program</field>
+        <field name="arch" type="xml">
+            <list string="Розничная лояльность">
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="currency_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_retail_loyalty_program_form" model="ir.ui.view">
+        <field name="name">loyalty.program.retail.form</field>
+        <field name="model">loyalty.program</field>
+        <field name="arch" type="xml">
+            <form string="Розничная лояльность">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="program_type" invisible="1"/>
+                    <field name="pos_ok" invisible="1"/>
+                    <field name="retail_managed" invisible="1"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="company_id" required="1"/>
+                        <field name="currency_id" readonly="1"/>
+                    </group>
+                    <field name="retail_rule_ids">
+                        <list editable="bottom">
+                            <field name="effective_from"/>
+                            <field name="effective_until"/>
+                            <field name="earning_rate"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="point_value"/>
+                            <field name="minimum_points"/>
+                            <field name="segment_min_purchases" optional="hide"/>
+                            <field name="segment_days" optional="hide"/>
+                            <field name="segment_discount_percent" optional="hide"/>
+                            <field name="segment_max_uses" optional="hide"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_retail_loyalty_program" model="ir.actions.act_window">
+        <field name="name">Розничная лояльность</field>
+        <field name="res_model">loyalty.program</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('retail_managed', '=', True)]</field>
+        <field name="context">{
+            'active_test': False, 'default_active': False, 'default_program_type': 'loyalty',
+            'default_pos_ok': False, 'default_retail_managed': True
+        }</field>
+        <field name="view_ids" eval="[
+            Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_retail_loyalty_program_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('view_retail_loyalty_program_form')})
+        ]"/>
+    </record>
+    <menuitem id="menu_retail_loyalty_program"
+              name="Розничная лояльность"
+              parent="point_of_sale.menu_point_config_product"
+              groups="point_of_sale.group_pos_manager"
+              action="action_retail_loyalty_program"
+              sequence="95"/>
+</odoo>

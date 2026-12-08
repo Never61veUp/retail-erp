@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_retail_purchase_history" model="ir.ui.view">
+        <field name="name">pos.order.retail.purchase.history</field>
+        <field name="model">pos.order</field>
+        <field name="arch" type="xml">
+            <list string="История покупок" create="0" edit="0" delete="0">
+                <field name="pos_reference"/>
+                <field name="date_order"/>
+                <field name="config_id"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_total"/>
+                <field name="retail_loyalty_discount" groups="point_of_sale.group_pos_manager"/>
+                <field name="refunded_order_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_retail_purchase_history" model="ir.actions.act_window">
+        <field name="name">История покупок</field>
+        <field name="res_model">pos.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_retail_purchase_history"/>
+        <field name="domain">[('id', '=', False)]</field>
+    </record>
+    <record id="view_partner_form_retail_loyalty" model="ir.ui.view">
+        <field name="name">res.partner.retail.loyalty</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_retail_loyalty_history" type="object"
+                        string="История покупок" icon="fa-shopping-cart"
+                        class="oe_stat_button" groups="point_of_sale.group_pos_manager"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

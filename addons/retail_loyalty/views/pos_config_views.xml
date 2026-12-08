@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_config_retail_loyalty" model="ir.ui.view">
+        <field name="name">pos.config.retail.loyalty</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='configuration']" position="inside">
+                <group string="Розничная лояльность" groups="point_of_sale.group_pos_manager">
+                    <field name="company_id" invisible="1"/>
+                    <field name="retail_loyalty_program_id"
+                           options="{'no_create': True, 'no_open': True}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
