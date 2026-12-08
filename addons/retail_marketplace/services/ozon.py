@@ -28,6 +28,10 @@ class OzonAdapter(MarketplaceAdapter):
         super().__init__(env, connection, client=client)
         self.client = client or OzonClient(connection.client_id, connection.api_key)
 
+    def check_connection(self):
+        data = self.client.post("/v1/warehouse/list", {})
+        return data.get("result") or []
+
     def fetch_orders(self, since):
         if not since:
             raise UserError(self.env._("Не задана дата начала выгрузки заказов."))

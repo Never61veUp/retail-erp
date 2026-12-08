@@ -3,7 +3,7 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from ..services.adapter import get_adapter_class, supported_marketplace_types
+from ..services.adapter import get_adapter, get_adapter_class, supported_marketplace_types
 from ..services.sync import DIRECTIONS, run_sync
 
 _logger = logging.getLogger(__name__)
@@ -62,6 +62,11 @@ class RetailMarketplaceConnection(models.Model):
     )
     demo_last_result = fields.Text(
         string="Последние данные демо-выгрузки",
+        readonly=True,
+        copy=False,
+    )
+    connection_test_result = fields.Text(
+        string="Результат проверки подключения",
         readonly=True,
         copy=False,
     )
@@ -173,6 +178,40 @@ class RetailMarketplaceConnection(models.Model):
                 "last_sync_state": "error" if run.state == "error" else "done",
             }
         )
+
+    def action_check_connection(self):
+        for connection in self:
+            try:
+                adapter = get_adapter(self.env, connection)
+                warehouses = adapter.check_connection() or []
+            except Exception as error:
+                connection.write({"connection_test_result": str(error)})
+                raise UserError(
+                    _("Не удалось подключиться: %s", error)
+                )
+            if connection.marketplace_type == "ozon":
+                if warehouses:
+                    lines = [
+                        "%s (warehouse_id=%s)"
+                        % (item.get("name") or "-", item.get("warehouse_id"))
+                        for item in warehouses
+                    ]
+                    result = _("Доступ разрешён. Склады Ozon:\n%s", "\n".join(lines))
+                else:
+                    result = _("Доступ разрешён, склады Ozon не найдены.")
+            else:
+                result = _("Подключение доступно.")
+            connection.write({"connection_test_result": result})
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Проверка подключения"),
+                "message": _("Результат сохранён в подключении."),
+                "type": "success",
+                "sticky": False,
+            },
+        }
 
     def action_sync(self):
         for connection in self:

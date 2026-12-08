@@ -69,6 +69,13 @@ class TestMarketplaceMapping(MarketplaceCase):
         conflict = self._mapping("CONFLICT")
         conflict.write({"conflict": True})
         Mapping = self.env["retail.marketplace.mapping"]
-        self.assertEqual(Mapping.search_count([("state", "=", "mapped")]), 1)
-        self.assertEqual(Mapping.search_count([("state", "=", "conflict")]), 1)
-        self.assertEqual(Mapping.search_count([("state", "=", "unmapped")]), 1)
+        connection_domain = [("connection_id", "=", self.connection.id)]
+        self.assertEqual(
+            Mapping.search_count(connection_domain + [("state", "=", "mapped")]), 1
+        )
+        self.assertEqual(
+            Mapping.search_count(connection_domain + [("state", "=", "conflict")]), 1
+        )
+        self.assertEqual(
+            Mapping.search_count(connection_domain + [("state", "=", "unmapped")]), 1
+        )

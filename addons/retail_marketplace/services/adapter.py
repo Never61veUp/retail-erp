@@ -44,6 +44,9 @@ class MarketplaceAdapter:
     def fetch_orders(self, since):
         raise NotImplementedError
 
+    def check_connection(self):
+        return []
+
     def push_stocks(self, items):
         raise NotImplementedError
 
