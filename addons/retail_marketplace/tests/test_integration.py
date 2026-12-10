@@ -105,7 +105,7 @@ class TestMarketplaceIntegration(MarketplaceCase):
             {"offer_id": "SKU-1", "product_id": 1001, "status": "imported", "errors": []}
         ]
         poll_pending_tasks(self.env)
-        self.assertEqual(mapping.external_sku, 111)
+        self.assertEqual(int(mapping.external_sku), 111)
         set_visibility(mapping, "OZON")
         archive_card(mapping, archive=True)
         archive_card(mapping, archive=False)

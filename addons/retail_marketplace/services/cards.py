@@ -346,7 +346,7 @@ def publish_card(mapping):
         {
             "connection_id": mapping.connection_id.id,
             "mapping_id": mapping.id,
-            "external_task_id": task_id or 0,
+            "external_task_id": str(task_id) if task_id else False,
             "operation": "import",
             "state": "pending" if task_id else "processing",
         }
@@ -370,7 +370,7 @@ def update_pictures(mapping):
         raise UserError("\n".join(errors))
     urls = _image_urls(mapping)
     result = _adapter(mapping.connection_id).import_pictures(
-        mapping.external_product_id,
+        int(mapping.external_product_id),
         urls,
         mapping.primary_image_url or (urls[0] if urls else None),
     )
@@ -391,7 +391,7 @@ def set_visibility(mapping, placement):
     mapping.ensure_one()
     if not mapping.external_sku:
         raise UserError(_("Сначала импортируйте карточку, чтобы получить SKU."))
-    _adapter(mapping.connection_id).set_visibility(mapping.external_sku, placement)
+    _adapter(mapping.connection_id).set_visibility(int(mapping.external_sku), placement)
     mapping.write(
         {
             "visibility": placement,
@@ -416,7 +416,7 @@ def archive_card(mapping, archive=True):
     if not mapping.external_product_id:
         raise UserError(_("Сначала импортируйте карточку, чтобы получить product_id."))
     _adapter(mapping.connection_id).set_archive(
-        [mapping.external_product_id], archive=archive
+        [int(mapping.external_product_id)], archive=archive
     )
     mapping.write(
         {
@@ -485,7 +485,7 @@ def _task_error_message(item):
 def _apply_task_result(task, item):
     mapping = task.mapping_id
     if item.get("product_id"):
-        mapping.external_product_id = item["product_id"]
+        mapping.external_product_id = str(item["product_id"])
     if item.get("status") in STATUS_FAILURE or _task_error_message(item):
         message = _task_error_message(item) or _("Маркетплейс отклонил карточку.")
         task._mark_error(message)
@@ -582,8 +582,8 @@ def _apply_catalog_item(mapping, item):
     barcodes = item.get("barcodes") or []
     statuses = item.get("statuses") or {}
     values = {
-        "external_product_id": item.get("id") or mapping.external_product_id,
-        "external_sku": item.get("sku") or mapping.external_sku,
+        "external_product_id": str(item["id"]) if item.get("id") else mapping.external_product_id,
+        "external_sku": str(item["sku"]) if item.get("sku") else mapping.external_sku,
         "external_name": item.get("name") or mapping.external_name,
         "external_barcode": barcodes[0] if barcodes else mapping.external_barcode,
         "description_category_id": item.get("description_category_id")

@@ -91,8 +91,8 @@ class TestMarketplaceProductManagement(MarketplaceCase):
             lambda card: card.external_offer_id == "SKU-1"
         )
         self.assertEqual(len(mapping), 1)
-        self.assertEqual(mapping.external_product_id, 1001)
-        self.assertEqual(mapping.external_sku, 111)
+        self.assertEqual(int(mapping.external_product_id), 1001)
+        self.assertEqual(int(mapping.external_sku), 111)
         self.assertEqual(mapping.external_barcode, "4600000000011")
         self.assertEqual(mapping.product_id, self.product)
         self.assertEqual(self.product.name, "Product SKU-1")
@@ -169,8 +169,8 @@ class TestMarketplaceProductManagement(MarketplaceCase):
         poll_pending_tasks(self.env)
         task = mapping.task_ids[:1]
         self.assertEqual(task.state, "done")
-        self.assertEqual(mapping.external_product_id, 1001)
-        self.assertEqual(mapping.external_sku, 111)
+        self.assertEqual(int(mapping.external_product_id), 1001)
+        self.assertEqual(int(mapping.external_sku), 111)
         self.assertEqual(mapping.moderation_state, "approved")
         self.assertFalse(mapping.sync_error)
 

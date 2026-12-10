@@ -44,7 +44,7 @@ class RetailMarketplaceCardTask(models.Model):
         ondelete="cascade",
         index=True,
     )
-    external_task_id = fields.Integer(string="ID задачи Ozon", index=True)
+    external_task_id = fields.Char(string="ID задачи Ozon", index=True)
     operation = fields.Selection(
         [
             ("import", "Импорт карточки"),

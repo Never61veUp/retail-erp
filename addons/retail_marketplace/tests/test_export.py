@@ -72,7 +72,7 @@ class TestMarketplaceExport(MarketplaceCase):
 
     def test_stock_requires_remote_warehouse(self):
         self._mapping(self.product)
-        self.connection.remote_warehouse_id = 0
+        self.connection.remote_warehouse_id = False
         self._run(("stocks",))
         run = self.env["retail.marketplace.sync.run"].search(
             [("connection_id", "=", self.connection.id), ("direction", "=", "stocks")],

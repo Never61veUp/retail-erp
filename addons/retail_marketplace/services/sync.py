@@ -406,11 +406,13 @@ def _cancel_order_line(sale_order, line):
 
 def _export_stocks(connection, adapter, run):
     env = connection.env
-    if not connection.remote_warehouse_id:
-        raise UserError(env._("Не задан ID склада Ozon для выгрузки остатков."))
+    warehouse_id = (connection.remote_warehouse_id or "").strip()
+    if not warehouse_id.isdigit():
+        raise UserError(env._("Не задан числовой ID склада Ozon для выгрузки остатков."))
     mappings = connection.mapping_ids.filtered(
         lambda item: item.product_id
         and item.external_product_id
+        and item.external_product_id.isdigit()
         and not item.archived
     )
     for mapping in connection.mapping_ids - mappings:
@@ -419,14 +421,16 @@ def _export_stocks(connection, adapter, run):
             reason = env._("карточка в архиве")
         elif not mapping.external_product_id:
             reason = env._("нет product_id Ozon")
+        elif not mapping.external_product_id.isdigit():
+            reason = env._("некорректный product_id Ozon")
         run._line("warning", env._("Пропущено: %s.", reason), reference=mapping.external_offer_id)
     items = [
         {
             "offer_id": mapping.external_offer_id,
-            "product_id": mapping.external_product_id,
+            "product_id": int(mapping.external_product_id),
             "quant_size": 1,
             "stock": max(0, int(_available_qty(connection, mapping.product_id))),
-            "warehouse_id": connection.remote_warehouse_id,
+            "warehouse_id": int(warehouse_id),
         }
         for mapping in mappings
     ]

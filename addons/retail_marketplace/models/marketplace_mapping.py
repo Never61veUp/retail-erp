@@ -15,12 +15,12 @@ class RetailMarketplaceMapping(models.Model):
         ondelete="cascade",
         index=True,
     )
-    external_product_id = fields.Integer(
+    external_product_id = fields.Char(
         string="Ozon product_id",
         index=True,
         copy=False,
     )
-    external_sku = fields.Integer(
+    external_sku = fields.Char(
         string="Ozon SKU",
         index=True,
         copy=False,

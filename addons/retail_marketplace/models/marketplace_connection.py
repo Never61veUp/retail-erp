@@ -70,9 +70,9 @@ class RetailMarketplaceConnection(models.Model):
         default="0.2",
         required=True,
     )
-    remote_warehouse_id = fields.Integer(
+    remote_warehouse_id = fields.Char(
         string="ID склада Ozon",
-        help="Обязательный идентификатор склада Ozon для выгрузки остатков.",
+        help="Числовой идентификатор склада Ozon для выгрузки остатков.",
     )
     demo_scenario = fields.Selection(
         [
@@ -175,7 +175,7 @@ class RetailMarketplaceConnection(models.Model):
                 missing.append(_("валюта подключения"))
             if (
                 connection.marketplace_type == "ozon"
-                and not connection.remote_warehouse_id
+                and not (connection.remote_warehouse_id or "").strip()
             ):
                 missing.append(_("ID склада Ozon"))
             if missing:
