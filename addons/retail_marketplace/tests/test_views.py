@@ -16,6 +16,19 @@ class TestMarketplaceViews(MarketplaceCase):
         ):
             self.assertTrue(self.env.ref(xmlid))
 
+    def test_menu_visible_for_admin(self):
+        menu = self.env.ref("retail_marketplace.menu_retail_marketplace_root")
+        self.assertIn(menu.id, self.env["ir.ui.menu"]._visible_menu_ids())
+
+    def test_menu_visible_for_sales_user(self):
+        menu = self.env.ref("retail_marketplace.menu_retail_marketplace_root")
+        sales_group = self.env.ref("sales_team.group_sale_salesman")
+        user = self._make_user([sales_group])
+        self.assertIn(
+            menu.id,
+            self.env["ir.ui.menu"].with_user(user)._visible_menu_ids(),
+        )
+
     def test_connection_form_opens(self):
         with Form(self.connection) as form:
             form.name = "Marketplace test connection"
