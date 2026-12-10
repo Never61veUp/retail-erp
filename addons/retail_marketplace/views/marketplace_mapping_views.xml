@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_retail_marketplace_mapping_list" model="ir.ui.view">
+        <field name="name">retail.marketplace.mapping.list</field>
+        <field name="model">retail.marketplace.mapping</field>
+        <field name="arch" type="xml">
+            <list
+                string="Карточки маркетплейса"
+                decoration-danger="state == 'conflict'"
+                decoration-warning="state == 'unmapped'"
+                decoration-success="state == 'mapped'"
+                decoration-muted="archived"
+            >
+                <field name="connection_id"/>
+                <field name="external_offer_id"/>
+                <field name="external_name" optional="show"/>
+                <field name="external_barcode" optional="hide"/>
+                <field name="product_id"/>
+                <field name="state" widget="badge"/>
+                <field name="archived" optional="show"/>
+                <field name="moderation_state" optional="hide"/>
+                <field name="source" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_retail_marketplace_mapping_form" model="ir.ui.view">
+        <field name="name">retail.marketplace.mapping.form</field>
+        <field name="model">retail.marketplace.mapping</field>
+        <field name="arch" type="xml">
+            <form string="Карточка маркетплейса">
+                <header>
+                    <button name="action_auto_match" type="object" string="Подобрать автоматически"/>
+                    <button
+                        name="action_create_product"
+                        type="object"
+                        string="Создать товар"
+                        invisible="product_id or not external_offer_id"
+                    />
+                    <button
+                        name="action_publish"
+                        type="object"
+                        string="Опубликовать / обновить"
+                        class="btn-primary"
+                        invisible="not product_id"
+                    />
+                    <button
+                        name="action_update_images"
+                        type="object"
+                        string="Обновить изображения"
+                        invisible="not external_product_id"
+                    />
+                    <button
+                        name="action_publish_visibility"
+                        type="object"
+                        string="Показать на Ozon"
+                        invisible="not external_sku"
+                    />
+                    <button
+                        name="action_hide"
+                        type="object"
+                        string="Скрыть на Ozon"
+                        invisible="not external_sku"
+                    />
+                    <button
+                        name="action_archive"
+                        type="object"
+                        string="В архив"
+                        invisible="archived or not external_product_id"
+                    />
+                    <button
+                        name="action_unarchive"
+                        type="object"
+                        string="Из архива"
+                        invisible="not archived or not external_product_id"
+                    />
+                    <button
+                        name="action_change_offer_id"
+                        type="object"
+                        string="Сменить артикул"
+                        invisible="not new_offer_id or not external_product_id"
+                    />
+                    <button
+                        name="action_sync_attributes"
+                        type="object"
+                        string="Загрузить атрибуты"
+                        invisible="not description_category_id"
+                    />
+                    <button
+                        name="action_clear_product"
+                        type="object"
+                        string="Снять привязку"
+                        invisible="not product_id"
+                    />
+                    <button name="action_poll_tasks" type="object" string="Обновить задачи"/>
+                    <field name="state" widget="statusbar" statusbar_visible="unmapped,conflict,mapped" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="external_offer_id"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="connection_id"/>
+                            <field name="external_name"/>
+                            <field name="external_barcode"/>
+                            <field name="external_product_id"/>
+                            <field name="external_sku"/>
+                            <field name="archived"/>
+                            <field name="moderation_state"/>
+                            <field name="visibility"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="conflict"/>
+                            <field name="source"/>
+                            <field name="description_category_id"/>
+                            <field name="type_id"/>
+                            <field name="category_id"/>
+                            <field name="vat_rate"/>
+                            <field name="last_synced_at"/>
+                            <field name="new_offer_id"/>
+                        </group>
+                    </group>
+                    <group string="Изображения">
+                        <field name="primary_image_url"/>
+                        <field name="image_urls" placeholder="По одному https:// URL на строку"/>
+                    </group>
+                    <group string="Ошибки">
+                        <field name="sync_error" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Атрибуты" name="attributes">
+                            <field name="attribute_ids">
+                                <list editable="bottom">
+                                    <field name="attribute_id"/>
+                                    <field name="dictionary_value_id"/>
+                                    <field name="value"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Задачи" name="tasks">
+                            <field name="task_ids">
+                                <list create="false" edit="false">
+                                    <field name="operation"/>
+                                    <field name="external_task_id"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="error"/>
+                                    <field name="polled_at"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_retail_marketplace_mapping_search" model="ir.ui.view">
+        <field name="name">retail.marketplace.mapping.search</field>
+        <field name="model">retail.marketplace.mapping</field>
+        <field name="arch" type="xml">
+            <search string="Карточки маркетплейса">
+                <field name="external_offer_id"/>
+                <field name="external_name"/>
+                <field name="external_barcode"/>
+                <field name="product_id"/>
+                <field name="connection_id"/>
+                <filter name="mapped" string="Сопоставленные" domain="[('state', '=', 'mapped')]"/>
+                <filter name="unmapped" string="Не сопоставленные" domain="[('state', '=', 'unmapped')]"/>
+                <filter name="conflict" string="Конфликты" domain="[('state', '=', 'conflict')]"/>
+                <filter name="archived" string="Архив" domain="[('archived', '=', True)]"/>
+                <group>
+                    <filter name="group_connection" string="Подключение" context="{'group_by': 'connection_id'}"/>
+                    <filter name="group_state" string="Статус" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_retail_marketplace_mapping" model="ir.actions.act_window">
+        <field name="name">Карточки маркетплейса</field>
+        <field name="res_model">retail.marketplace.mapping</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_retail_marketplace_mapping_search"/>
+    </record>
+</odoo>
