@@ -30,7 +30,7 @@ class OzonAdapter(MarketplaceAdapter):
 
     def check_connection(self):
         data = self.client.post("/v2/warehouse/list", {})
-        return data.get("result") or []
+        return data.get("warehouses") or data.get("result") or []
 
     def fetch_orders(self, since):
         if not since:
