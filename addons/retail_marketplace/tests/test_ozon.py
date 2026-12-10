@@ -83,6 +83,7 @@ class TestOzonAdapter(MarketplaceCase):
         adapter = OzonAdapter(self.env, self._ozon_connection(), client=client)
         postings = adapter.fetch_orders(datetime(2026, 1, 1))
         self.assertEqual(client.calls[0][0], "/v4/posting/fbs/list")
+        self.assertLessEqual(client.calls[0][1]["limit"], 100)
         self.assertEqual(postings[0]["posting_number"], "123-1")
         self.assertEqual(postings[0]["products"][0]["price"], 100.0)
         self.assertEqual(postings[0]["products"][0]["currency_code"], "RUB")

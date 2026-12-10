@@ -45,7 +45,7 @@ class OzonAdapter(MarketplaceAdapter):
                     "since": since.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "to": end.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 },
-                "limit": 1000,
+                "limit": 100,
                 "with": {"analytics_data": False, "financial_data": False},
             }
             if cursor:
