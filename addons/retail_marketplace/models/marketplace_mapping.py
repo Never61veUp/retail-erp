@@ -33,6 +33,11 @@ class RetailMarketplaceMapping(models.Model):
     )
     external_barcode = fields.Char(string="Штрихкод Ozon", copy=False)
     external_name = fields.Char(string="Название на маркетплейсе", copy=False)
+    marketplace_name = fields.Char(
+        string="Название на Ozon",
+        copy=False,
+        help="Если заполнено, используется вместо названия товара Odoo.",
+    )
     description_category_id = fields.Integer(string="Категория Ozon", copy=False)
     type_id = fields.Integer(string="Тип Ozon", copy=False)
     category_id = fields.Many2one(

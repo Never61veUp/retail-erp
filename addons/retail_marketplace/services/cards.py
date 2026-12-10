@@ -306,7 +306,7 @@ def build_product_payload(mapping):
     price = _card_price(mapping)
     payload = {
         "offer_id": mapping.external_offer_id,
-        "name": product.name,
+        "name": mapping.marketplace_name or product.name,
         "price": f"{price:.2f}",
         "currency_code": connection.currency_id.name,
         "vat": str(mapping.vat_rate or connection.default_vat_rate or "0.2"),

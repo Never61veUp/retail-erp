@@ -144,6 +144,21 @@ class TestMarketplaceProductManagement(MarketplaceCase):
         self.assertTrue(payload["attributes"])
         self.assertEqual(mapping.moderation_state, "pending")
 
+    def test_publish_uses_marketplace_name_override(self):
+        self._prepare_catalog()
+        mapping = self._card(marketplace_name="Ozon override name")
+        attribute = self.connection.category_ids[:1].attribute_ids[:1]
+        mapping.attribute_ids.create(
+            {
+                "mapping_id": mapping.id,
+                "attribute_id": attribute.id,
+                "dictionary_value_id": 501,
+                "value": "Demo value",
+            }
+        )
+        publish_card(mapping)
+        self.assertEqual(FakeAdapter.product_payloads[-1]["name"], "Ozon override name")
+
     def test_poll_task_updates_card(self):
         self._prepare_catalog()
         mapping = self._card()
