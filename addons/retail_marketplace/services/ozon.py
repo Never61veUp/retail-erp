@@ -29,7 +29,7 @@ class OzonAdapter(MarketplaceAdapter):
         self.client = client or OzonClient(connection.client_id, connection.api_key)
 
     def check_connection(self):
-        data = self.client.post("/v1/warehouse/list", {})
+        data = self.client.post("/v2/warehouse/list", {})
         return data.get("result") or []
 
     def fetch_orders(self, since):

@@ -51,7 +51,7 @@ docker compose run --rm --build odoo odoo -d <database> -i retail_marketplace --
    - **Валюта подключения** — валюта аккаунта Ozon;
    - **НДС по умолчанию** — ставка для карточек без явной ставки;
    - **Партнёр заказов** — партнёр, на которого создаются заказы;
-   - **ID склада Ozon** — `warehouse_id` из `/v1/warehouse/list` (обязателен);
+   - **ID склада Ozon** — `warehouse_id` из `/v2/warehouse/list` (обязателен);
    - **Client-Id** и **Api-Key** — ключи Ozon Seller (видны только администраторам).
 3. Сохраните запись. Незаполненные обязательные настройки вызовут ошибку.
 4. Нажмите «Проверить подключение» — результат и список складов сохранятся в
@@ -111,7 +111,7 @@ docker compose run --rm --build odoo odoo -d <database> -u retail_marketplace \
 Сначала проверьте ключи read-only запросом:
 
 ```bash
-curl -sS -X POST https://api-seller.ozon.ru/v1/warehouse/list \
+curl -sS -X POST https://api-seller.ozon.ru/v2/warehouse/list \
   -H "Client-Id: $OZON_CLIENT_ID" \
   -H "Api-Key: $OZON_API_KEY" \
   -H "Content-Type: application/json" \

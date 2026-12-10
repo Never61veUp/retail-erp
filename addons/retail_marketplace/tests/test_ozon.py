@@ -31,7 +31,7 @@ class TestOzonAdapter(MarketplaceCase):
         client = FakeOzonClient({"result": warehouses})
         adapter = OzonAdapter(self.env, self._ozon_connection(), client=client)
         self.assertEqual(adapter.check_connection(), warehouses)
-        self.assertEqual(client.calls[0][0], "/v1/warehouse/list")
+        self.assertEqual(client.calls[0][0], "/v2/warehouse/list")
 
     def test_check_connection_action_stores_result(self):
         self.connection.action_check_connection()
