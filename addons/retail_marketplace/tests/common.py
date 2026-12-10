@@ -80,11 +80,15 @@ class FakeAdapter(MarketplaceAdapter):
     def poll_import_task(self, task_id):
         return [dict(item) for item in FakeAdapter.task_results]
 
-    def import_pictures(self, product_id, images, primary_image=None):
+    def import_pictures(self, offer_id, images, primary_image=None):
         FakeAdapter.picture_payloads.append(
-            {"product_id": product_id, "images": list(images), "primary_image": primary_image}
+            {
+                "offer_id": offer_id,
+                "images": list(images),
+                "primary_image": primary_image,
+            }
         )
-        return {"product_id": product_id}
+        return 9101
 
     def set_visibility(self, sku, placement):
         FakeAdapter.visibility_payloads.append({"sku": sku, "placement": placement})

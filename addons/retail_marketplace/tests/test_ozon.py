@@ -113,6 +113,23 @@ class TestOzonAdapter(MarketplaceCase):
         self.assertTrue(posting["cancelled"])
         self.assertEqual(posting["status"], "cancelled_from_split_pending")
 
+    def test_import_pictures_uses_v2_and_offer_id(self):
+        client = FakeOzonClient({"task_id": 555})
+        adapter = OzonAdapter(self.env, self._ozon_connection(), client=client)
+        task_id = adapter.import_pictures(
+            "SKU-1",
+            ["https://example.com/a.jpg"],
+            "https://example.com/a.jpg",
+        )
+        self.assertEqual(task_id, 555)
+        path, payload = client.calls[0]
+        self.assertEqual(path, "/v2/product/pictures/import")
+        self.assertEqual(payload["items"][0]["offer_id"], "SKU-1")
+        self.assertEqual(
+            payload["items"][0]["primary_image"],
+            "https://example.com/a.jpg",
+        )
+
     def test_push_stocks_uses_v2_endpoint_and_required_fields(self):
         client = FakeOzonClient(
             {"result": [{"offer_id": "SKU-1", "updated": True, "errors": []}]}

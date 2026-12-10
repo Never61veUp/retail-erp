@@ -160,17 +160,18 @@ class OzonAdapter(MarketplaceAdapter):
         result = data.get("result") or {}
         return result.get("items") or []
 
-    def import_pictures(self, product_id, images, primary_image=None):
-        payload = {
-            "product_id": int(product_id),
+    def import_pictures(self, offer_id, images, primary_image=None):
+        item = {
+            "offer_id": offer_id,
             "images": list(images or []),
         }
         if primary_image:
-            payload["images"] = [primary_image] + [
-                image for image in payload["images"] if image != primary_image
-            ]
-        data = self.client.post("/v1/product/pictures/import", payload)
-        return data.get("result")
+            item["primary_image"] = primary_image
+        data = self.client.post(
+            "/v2/product/pictures/import",
+            {"items": [item]},
+        )
+        return data.get("task_id")
 
     def set_visibility(self, sku, placement):
         data = self.client.post(

@@ -182,7 +182,7 @@ class TestMarketplaceProductManagement(MarketplaceCase):
         self.assertFalse(validate_images(mapping))
         update_pictures(mapping)
         payload = FakeAdapter.picture_payloads[-1]
-        self.assertEqual(payload["product_id"], 1001)
+        self.assertEqual(payload["offer_id"], "SKU-1")
         self.assertEqual(len(payload["images"]), 2)
 
     def test_visibility_archive_and_offer_id(self):

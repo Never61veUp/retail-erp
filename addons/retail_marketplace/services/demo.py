@@ -155,9 +155,12 @@ class DemoAdapter(MarketplaceAdapter):
             }
         ]
 
-    def import_pictures(self, product_id, images, primary_image=None):
-        self._record("pictures", {"product_id": product_id, "images": images})
-        return {"product_id": product_id}
+    def import_pictures(self, offer_id, images, primary_image=None):
+        self._record(
+            "pictures",
+            {"offer_id": offer_id, "images": images, "primary_image": primary_image},
+        )
+        return 9101
 
     def set_visibility(self, sku, placement):
         self._record("visibility", {"sku": sku, "placement": placement})

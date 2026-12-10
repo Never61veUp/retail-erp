@@ -71,7 +71,7 @@ class MarketplaceAdapter:
     def fetch_products_info(self, offer_ids):
         raise NotImplementedError
 
-    def import_pictures(self, product_id, images, primary_image=None):
+    def import_pictures(self, offer_id, images, primary_image=None):
         raise NotImplementedError
 
     def set_visibility(self, sku, placement):

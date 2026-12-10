@@ -378,28 +378,30 @@ def publish_card(mapping):
 
 def update_pictures(mapping):
     mapping.ensure_one()
-    if not mapping.external_product_id:
-        raise UserError(_("Сначала опубликуйте карточку, чтобы получить product_id."))
     errors = validate_images(mapping)
     if errors:
         raise UserError("\n".join(errors))
     urls = _image_urls(mapping)
-    result = _adapter(mapping.connection_id).import_pictures(
-        int(mapping.external_product_id),
+    primary = mapping.primary_image_url or (urls[0] if urls else None)
+    task_id = _adapter(mapping.connection_id).import_pictures(
+        mapping.external_offer_id,
         urls,
-        mapping.primary_image_url or (urls[0] if urls else None),
+        primary,
     )
+    if not task_id:
+        raise UserError(_("Маркетплейс не вернул идентификатор задачи изображений."))
     mapping.env["retail.marketplace.card.task"].create(
         {
             "connection_id": mapping.connection_id.id,
             "mapping_id": mapping.id,
+            "external_task_id": str(task_id),
             "operation": "pictures",
             "state": "done",
-            "result_payload": str(result or ""),
+            "result_payload": str(task_id),
             "polled_at": fields.Datetime.now(),
         }
     )
-    return result
+    return task_id
 
 
 def set_visibility(mapping, placement):
