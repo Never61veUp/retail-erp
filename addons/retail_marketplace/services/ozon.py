@@ -37,32 +37,39 @@ class OzonAdapter(MarketplaceAdapter):
             raise UserError(self.env._("Не задана дата начала выгрузки заказов."))
         end = datetime.utcnow()
         postings = []
-        offset = 0
+        cursor = None
         while True:
             payload = {
-                "dir": "ASC",
+                "sort_dir": "ASC",
                 "filter": {
                     "since": since.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "to": end.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 },
                 "limit": 1000,
-                "offset": offset,
                 "with": {"analytics_data": False, "financial_data": False},
             }
-            data = self.client.post("/v3/posting/fbs/list", payload)
+            if cursor:
+                payload["cursor"] = cursor
+            data = self.client.post("/v4/posting/fbs/list", payload)
             result = data.get("result") or {}
-            batch = result.get("postings") or []
+            batch = data.get("postings") or result.get("postings") or []
             postings.extend(self._normalize_posting(posting) for posting in batch)
-            if not result.get("has_next") or not batch:
+            cursor = data.get("cursor")
+            has_next = data.get("has_next", result.get("has_next"))
+            if not has_next or not batch or not cursor:
                 break
-            offset += len(batch)
         return postings
 
     def _normalize_posting(self, posting):
         products = posting.get("products") or []
+        normalized_products = [self._normalize_product(product) for product in products]
         currency = next(
-            (product.get("currency_code") for product in products if product.get("currency_code")),
-            False,
+            (
+                product["currency_code"]
+                for product in normalized_products
+                if product["currency_code"]
+            ),
+            posting.get("currency_code"),
         )
         return {
             "posting_number": posting.get("posting_number"),
@@ -72,17 +79,22 @@ class OzonAdapter(MarketplaceAdapter):
             "cancelled": bool(posting.get("cancellation")),
             "created_at": posting.get("in_process_at") or posting.get("created_at"),
             "currency_code": currency,
-            "products": [
-                {
-                    "offer_id": product.get("offer_id"),
-                    "sku": product.get("sku"),
-                    "name": product.get("name"),
-                    "quantity": int(product.get("quantity") or 0),
-                    "price": float(product.get("price") or 0.0),
-                    "currency_code": product.get("currency_code"),
-                }
-                for product in products
-            ],
+            "products": normalized_products,
+        }
+
+    def _normalize_product(self, product):
+        price = product.get("price")
+        currency = product.get("currency_code")
+        if isinstance(price, dict):
+            currency = price.get("currency") or currency
+            price = price.get("amount")
+        return {
+            "offer_id": product.get("offer_id"),
+            "sku": product.get("sku"),
+            "name": product.get("name"),
+            "quantity": int(product.get("quantity") or 0),
+            "price": float(price or 0.0),
+            "currency_code": currency,
         }
 
     def pull_catalog(self, last_id=None, limit=1000):

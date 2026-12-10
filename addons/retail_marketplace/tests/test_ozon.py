@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from odoo.tests import tagged
 
 from odoo.addons.retail_marketplace.services.ozon import OzonAdapter
@@ -54,6 +56,36 @@ class TestOzonAdapter(MarketplaceCase):
         self.assertEqual(posting["posting_number"], "123-1")
         self.assertEqual(posting["products"][0]["quantity"], 2)
         self.assertEqual(posting["products"][0]["price"], 100.0)
+
+    def test_fetch_orders_uses_v4_and_parses_money_object(self):
+        client = FakeOzonClient(
+            {
+                "postings": [
+                    {
+                        "posting_number": "123-1",
+                        "order_number": "ORDER-1",
+                        "status": "awaiting_packaging",
+                        "products": [
+                            {
+                                "offer_id": "SKU-1",
+                                "sku": 111,
+                                "name": "Test",
+                                "quantity": 1,
+                                "price": {"amount": "100.00", "currency": "RUB"},
+                            }
+                        ],
+                    }
+                ],
+                "has_next": False,
+                "cursor": "",
+            }
+        )
+        adapter = OzonAdapter(self.env, self._ozon_connection(), client=client)
+        postings = adapter.fetch_orders(datetime(2026, 1, 1))
+        self.assertEqual(client.calls[0][0], "/v4/posting/fbs/list")
+        self.assertEqual(postings[0]["posting_number"], "123-1")
+        self.assertEqual(postings[0]["products"][0]["price"], 100.0)
+        self.assertEqual(postings[0]["products"][0]["currency_code"], "RUB")
 
     def test_normalize_posting_keeps_order_identity_and_currency(self):
         adapter = OzonAdapter(

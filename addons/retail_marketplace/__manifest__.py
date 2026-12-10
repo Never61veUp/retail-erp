@@ -13,6 +13,7 @@
         "views/marketplace_mapping_views.xml",
         "views/marketplace_catalog_views.xml",
         "views/marketplace_sync_views.xml",
+        "views/product_template_views.xml",
         "views/menus.xml",
     ],
     "installable": True,

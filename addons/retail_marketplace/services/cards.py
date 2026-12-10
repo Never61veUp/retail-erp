@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 
 from .adapter import get_adapter
 
-STATUS_SUCCESS = {"imported", "success", "completed", "processed", "done"}
+STATUS_SUCCESS = {"imported", "success", "completed", "processed", "done", "skipped"}
 STATUS_FAILURE = {"failed", "error", "declined", "rejected"}
 URL_RE = re.compile(r"^https?://", re.IGNORECASE)
 
@@ -153,9 +153,6 @@ def sync_card_attributes(mapping):
         raise UserError(_("Сначала загрузите категорию и тип карточки."))
     if not category.attribute_ids:
         sync_attributes(category)
-    for attribute in category.attribute_ids.filtered("dictionary_id"):
-        if not attribute.value_ids:
-            sync_attribute_values(attribute)
     return category.attribute_ids
 
 
@@ -206,6 +203,7 @@ def validate_card(mapping):
 
 
 def _validate_attributes(mapping, attributes):
+    env = mapping.env
     errors = []
     for attribute in attributes.filtered("is_required"):
         lines = mapping.attribute_ids.filtered(
@@ -228,8 +226,17 @@ def _validate_attributes(mapping, attributes):
                     errors.append(
                         _("Атрибут '%s' требует значение из словаря.", attribute.name)
                     )
-                elif attribute.value_ids and not attribute.value_ids.filtered(
-                    lambda value: value.dictionary_value_id == line.dictionary_value_id
+                    continue
+                value_model = env["retail.marketplace.attribute.value"]
+                has_values = value_model.search_count(
+                    [("attribute_id", "=", attribute.id)]
+                )
+                if has_values and not value_model.search(
+                    [
+                        ("attribute_id", "=", attribute.id),
+                        ("dictionary_value_id", "=", line.dictionary_value_id),
+                    ],
+                    limit=1,
                 ):
                     errors.append(
                         _(
@@ -309,13 +316,21 @@ def build_product_payload(mapping):
     }
     if product.barcode:
         payload["barcode"] = product.barcode
-    if product.weight:
-        payload["weight"] = int(product.weight * 1000)
+    template = product.product_tmpl_id
+    weight = template.weight or product.weight
+    if weight:
+        payload["weight"] = int(weight * 1000)
         payload["weight_unit"] = "g"
-    if product.volume:
-        payload["depth"] = max(1, int(round(product.volume ** (1 / 3) * 1000)))
-        payload["width"] = payload["depth"]
-        payload["height"] = payload["depth"]
+    depth = template.marketplace_depth_mm or 0
+    width = template.marketplace_width_mm or 0
+    height = template.marketplace_height_mm or 0
+    if not (depth and width and height) and template.volume:
+        side = max(1, int(round(template.volume ** (1 / 3) * 1000)))
+        depth = width = height = side
+    if depth and width and height:
+        payload["depth"] = depth
+        payload["width"] = width
+        payload["height"] = height
         payload["dimension_unit"] = "mm"
     urls = _image_urls(mapping)
     if urls:
