@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from odoo.addons.retail_marketplace.services.ozon import OzonAdapter
@@ -130,6 +131,22 @@ class TestOzonAdapter(MarketplaceCase):
             payload["items"][0]["primary_image"],
             "https://example.com/a.jpg",
         )
+
+    def test_set_visibility_reports_items_errors(self):
+        client = FakeOzonClient(
+            {
+                "items": [],
+                "items_errors": [
+                    {
+                        "sku": 111,
+                        "code": "seller_is_not_connected_to_ozon_logistics_and_select",
+                    }
+                ],
+            }
+        )
+        adapter = OzonAdapter(self.env, self._ozon_connection(), client=client)
+        with self.assertRaises(UserError):
+            adapter.set_visibility(111, "NONE")
 
     def test_push_stocks_uses_v2_endpoint_and_required_fields(self):
         client = FakeOzonClient(

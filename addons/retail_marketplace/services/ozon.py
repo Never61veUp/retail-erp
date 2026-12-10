@@ -178,7 +178,15 @@ class OzonAdapter(MarketplaceAdapter):
             "/v1/product/visibility/set",
             {"item_placement": [{"sku": int(sku), "placement": placement}]},
         )
-        return data.get("result")
+        errors = data.get("items_errors") or []
+        if errors:
+            messages = []
+            for error in errors:
+                code = error.get("code") or "error"
+                message = error.get("message") or ""
+                messages.append(f"{code}: {message}".strip(": "))
+            raise UserError("; ".join(messages))
+        return data.get("items") or data.get("result")
 
     def get_visibility(self, sku_ids):
         data = self.client.post(
