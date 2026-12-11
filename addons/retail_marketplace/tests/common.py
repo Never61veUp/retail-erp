@@ -20,6 +20,8 @@ class FakeAdapter(MarketplaceAdapter):
     categories = []
     category_attributes = []
     attribute_values = []
+    attribute_search_results = []
+    attribute_search_calls = []
     product_payloads = []
     task_id = 9001
     task_results = []
@@ -72,6 +74,17 @@ class FakeAdapter(MarketplaceAdapter):
     def pull_attribute_values(self, attribute, last_id=None, limit=1000):
         values = [] if last_id else [dict(item) for item in FakeAdapter.attribute_values]
         return values, None, False
+
+    def search_attribute_values(self, attribute, query, limit=50):
+        FakeAdapter.attribute_search_calls.append((attribute.id, query, limit))
+        values = [dict(item) for item in FakeAdapter.attribute_search_results]
+        if query:
+            values = [
+                value
+                for value in values
+                if query.lower() in (value.get("value") or "").lower()
+            ]
+        return values[:limit]
 
     def push_product(self, payload):
         FakeAdapter.product_payloads.append(dict(payload))
@@ -129,6 +142,8 @@ def reset_fake_adapter():
     FakeAdapter.categories = []
     FakeAdapter.category_attributes = []
     FakeAdapter.attribute_values = []
+    FakeAdapter.attribute_search_results = []
+    FakeAdapter.attribute_search_calls = []
     FakeAdapter.product_payloads = []
     FakeAdapter.task_id = 9001
     FakeAdapter.task_results = []

@@ -17,9 +17,15 @@ class RetailMarketplaceCardAttribute(models.Model):
         required=True,
         ondelete="cascade",
         index=True,
+        help="Атрибут Ozon для выбранной категории. Обязательные атрибуты нужно заполнить до публикации.",
     )
-    dictionary_value_id = fields.Integer()
-    value = fields.Char(string="Значение")
+    dictionary_value_id = fields.Integer(
+        help="ID значения из словаря Ozon; берётся из справочника значений атрибута.",
+    )
+    value = fields.Char(
+        string="Значение",
+        help="Текстовое значение для несловарного атрибута.",
+    )
 
     @api.onchange("attribute_id")
     def _onchange_attribute_id(self):

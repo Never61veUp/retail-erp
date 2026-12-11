@@ -62,6 +62,9 @@ class MarketplaceAdapter:
     def pull_attribute_values(self, attribute, last_id=None, limit=1000):
         raise NotImplementedError
 
+    def search_attribute_values(self, attribute, query, limit=50):
+        raise NotImplementedError
+
     def push_product(self, payload):
         raise NotImplementedError
 

@@ -1,3 +1,4 @@
+from . import test_attribute_wizard
 from . import test_connection
 from . import test_demo_adapter
 from . import test_export

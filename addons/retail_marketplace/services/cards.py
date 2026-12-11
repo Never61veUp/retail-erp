@@ -52,18 +52,19 @@ def _walk_categories(connection, nodes, parent=None):
             name=node.get("category_name"),
             type_name=node.get("type_name"),
         )
-        if not category:
-            continue
-        if parent and category.parent_id != parent:
-            category.parent_id = parent.id
-        category.write(
-            {
-                "disabled": bool(node.get("disabled")),
-                "last_synced_at": fields.Datetime.now(),
-            }
-        )
-        count += 1
-        count += _walk_categories(connection, node.get("children"), category)
+        child_parent = parent
+        if category:
+            if parent and category.parent_id != parent:
+                category.parent_id = parent.id
+            category.write(
+                {
+                    "disabled": bool(node.get("disabled")),
+                    "last_synced_at": fields.Datetime.now(),
+                }
+            )
+            count += 1
+            child_parent = category
+        count += _walk_categories(connection, node.get("children"), child_parent)
     return count
 
 
@@ -107,6 +108,34 @@ def sync_attributes(category):
     return len(rows or [])
 
 
+def cache_attribute_values(attribute, values):
+    attribute.ensure_one()
+    model = attribute.env["retail.marketplace.attribute.value"]
+    count = 0
+    for row in values or []:
+        dictionary_value_id = row.get("id")
+        if not dictionary_value_id:
+            continue
+        value = model.search(
+            [
+                ("attribute_id", "=", attribute.id),
+                ("dictionary_value_id", "=", dictionary_value_id),
+            ],
+            limit=1,
+        )
+        vals = {
+            "attribute_id": attribute.id,
+            "dictionary_value_id": dictionary_value_id,
+            "value": row.get("value"),
+        }
+        if value:
+            value.write(vals)
+        else:
+            model.create(vals)
+        count += 1
+    return count
+
+
 def sync_attribute_values(attribute):
     attribute.ensure_one()
     next_id = None
@@ -115,24 +144,7 @@ def sync_attribute_values(attribute):
         values, next_id, has_next = _adapter(attribute.connection_id).pull_attribute_values(
             attribute, last_id=next_id
         )
-        for row in values or []:
-            value = attribute.env["retail.marketplace.attribute.value"].search(
-                [
-                    ("attribute_id", "=", attribute.id),
-                    ("dictionary_value_id", "=", row.get("id")),
-                ],
-                limit=1,
-            )
-            vals = {
-                "attribute_id": attribute.id,
-                "dictionary_value_id": row.get("id"),
-                "value": row.get("value"),
-            }
-            if value:
-                value.write(vals)
-            else:
-                attribute.env["retail.marketplace.attribute.value"].create(vals)
-            count += 1
+        count += cache_attribute_values(attribute, values)
         if not has_next or not next_id:
             break
     return count
@@ -153,6 +165,17 @@ def sync_card_attributes(mapping):
         raise UserError(_("Сначала загрузите категорию и тип карточки."))
     if not category.attribute_ids:
         sync_attributes(category)
+    for attribute in category.attribute_ids.filtered("is_required"):
+        exists = mapping.attribute_ids.filtered(
+            lambda line: line.attribute_id == attribute
+        )
+        if not exists:
+            mapping.env["retail.marketplace.card.attribute"].create(
+                {
+                    "mapping_id": mapping.id,
+                    "attribute_id": attribute.id,
+                }
+            )
     return category.attribute_ids
 
 

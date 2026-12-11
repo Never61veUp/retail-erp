@@ -150,6 +150,27 @@ class OzonAdapter(MarketplaceAdapter):
         next_id = values[-1].get("id") if values and data.get("has_next") else None
         return values, next_id, bool(data.get("has_next"))
 
+    def search_attribute_values(self, attribute, query, limit=50):
+        if not attribute.category_id:
+            return []
+        if not query:
+            values, _next_id, _has_next = self.pull_attribute_values(
+                attribute, last_id=None, limit=limit
+            )
+            return values
+        data = self.client.post(
+            "/v1/description-category/attribute/values/search",
+            {
+                "attribute_id": attribute.attribute_id,
+                "description_category_id": attribute.category_id.description_category_id,
+                "type_id": attribute.category_id.type_id,
+                "value": query,
+                "limit": int(limit),
+                "language": "DEFAULT",
+            },
+        )
+        return data.get("result") or []
+
     def push_product(self, payload):
         data = self.client.post("/v3/product/import", {"items": [payload]})
         result = data.get("result") or {}

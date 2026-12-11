@@ -87,6 +87,12 @@
                         invisible="not description_category_id"
                     />
                     <button
+                        name="action_open_value_wizard"
+                        type="object"
+                        string="Подобрать значение"
+                        invisible="not id or not description_category_id or not type_id"
+                    />
+                    <button
                         name="action_clear_product"
                         type="object"
                         string="Снять привязку"
@@ -96,8 +102,18 @@
                     <field name="state" widget="statusbar" statusbar_visible="unmapped,conflict,mapped" readonly="1"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-info" role="status">
+                        <p class="mb-1"><strong>Как заполнить карточку</strong></p>
+                        <ol class="mb-0 ps-3">
+                            <li>Выберите подключение и товар Odoo.</li>
+                            <li>Укажите Offer ID — артикул продавца на Ozon.</li>
+                            <li>Заполните категорию/тип и загрузите атрибуты.</li>
+                            <li>Проверьте НДС, изображения и нажмите «Опубликовать / обновить».</li>
+                            <li>product_id и SKU появятся автоматически после ответа Ozon.</li>
+                        </ol>
+                    </div>
                     <div class="oe_title">
-                        <h1><field name="external_offer_id"/></h1>
+                        <h1><field name="external_offer_id" placeholder="Например, SKU-123"/></h1>
                     </div>
                     <group>
                         <group>
@@ -115,12 +131,12 @@
                             <field name="product_id"/>
                             <field name="conflict"/>
                             <field name="source"/>
-                            <field name="description_category_id"/>
-                            <field name="type_id"/>
                             <field name="category_id"/>
+                            <field name="description_category_id" placeholder="Например, 17028651"/>
+                            <field name="type_id" placeholder="Например, 91537"/>
                             <field name="vat_rate"/>
                             <field name="last_synced_at"/>
-                            <field name="new_offer_id"/>
+                            <field name="new_offer_id" placeholder="Новый offer_id"/>
                         </group>
                     </group>
                     <group string="Изображения">
@@ -132,6 +148,9 @@
                     </group>
                     <notebook>
                         <page string="Атрибуты" name="attributes">
+                            <div class="text-muted mb-2">
+                                Обязательные атрибуты добавляются автоматически после «Загрузить атрибуты». Заполните значения и сохраните карточку.
+                            </div>
                             <field name="attribute_ids">
                                 <list editable="bottom">
                                     <field name="attribute_id"/>

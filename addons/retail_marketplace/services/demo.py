@@ -132,6 +132,19 @@ class DemoAdapter(MarketplaceAdapter):
         values = [{"id": 501, "value": "Demo value", "info": "", "picture": ""}]
         return (values if not last_id else [], None, False)
 
+    def search_attribute_values(self, attribute, query, limit=50):
+        values = [
+            {"id": 501, "value": "Demo value", "info": ""},
+            {"id": 502, "value": "Нет бренда", "info": ""},
+        ]
+        if query:
+            values = [
+                value
+                for value in values
+                if query.lower() in (value.get("value") or "").lower()
+            ]
+        return values[:limit]
+
     def push_product(self, payload):
         self._record("product", payload)
         return 9001

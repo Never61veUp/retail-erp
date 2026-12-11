@@ -115,6 +115,58 @@ class TestOzonAdapter(MarketplaceCase):
         self.assertTrue(posting["cancelled"])
         self.assertEqual(posting["status"], "cancelled_from_split_pending")
 
+    def _attribute_for_search(self, connection):
+        category = self.env["retail.marketplace.category"].create(
+            {
+                "connection_id": connection.id,
+                "description_category_id": 10,
+                "type_id": 20,
+                "name": "Category",
+                "type_name": "Type",
+            }
+        )
+        return self.env["retail.marketplace.attribute"].create(
+            {
+                "connection_id": connection.id,
+                "category_id": category.id,
+                "attribute_id": 85,
+                "name": "Brand",
+                "type": "String",
+                "dictionary_id": 5,
+            }
+        )
+
+    def test_search_attribute_values_uses_search_endpoint(self):
+        connection = self._ozon_connection()
+        attribute = self._attribute_for_search(connection)
+        client = FakeOzonClient({"result": [{"id": 1, "value": "Brand A"}]})
+        adapter = OzonAdapter(self.env, connection, client=client)
+        values = adapter.search_attribute_values(attribute, "Brand", limit=25)
+        self.assertEqual(values[0]["value"], "Brand A")
+        path, payload = client.calls[0]
+        self.assertEqual(path, "/v1/description-category/attribute/values/search")
+        self.assertEqual(payload["attribute_id"], 85)
+        self.assertEqual(payload["description_category_id"], 10)
+        self.assertEqual(payload["type_id"], 20)
+        self.assertEqual(payload["value"], "Brand")
+        self.assertEqual(payload["limit"], 25)
+
+    def test_search_attribute_values_empty_query_uses_first_page(self):
+        connection = self._ozon_connection()
+        attribute = self._attribute_for_search(connection)
+        client = FakeOzonClient(
+            {
+                "result": [{"id": 1, "value": "Brand A"}],
+                "has_next": False,
+            }
+        )
+        adapter = OzonAdapter(self.env, connection, client=client)
+        values = adapter.search_attribute_values(attribute, "", limit=25)
+        self.assertEqual(values[0]["value"], "Brand A")
+        path, payload = client.calls[0]
+        self.assertEqual(path, "/v1/description-category/attribute/values")
+        self.assertEqual(payload["limit"], 25)
+
     def test_import_pictures_uses_v2_and_offer_id(self):
         client = FakeOzonClient({"task_id": 555})
         adapter = OzonAdapter(self.env, self._ozon_connection(), client=client)

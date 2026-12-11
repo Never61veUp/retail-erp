@@ -14,63 +14,110 @@ class RetailMarketplaceMapping(models.Model):
         required=True,
         ondelete="cascade",
         index=True,
+        help="Подключение Ozon: склад-источник, прайс-лист, валюта и ID склада Ozon.",
     )
     external_product_id = fields.Char(
         string="Ozon product_id",
         index=True,
         copy=False,
+        help="Внутренний product_id Ozon. Заполняется автоматически после импорта каталога или публикации; для новой карточки не вводится вручную.",
     )
     external_sku = fields.Char(
         string="Ozon SKU",
         index=True,
         copy=False,
+        help="SKU варианта Ozon. Присваивается Ozon после публикации/модерации; нужен для управления видимостью.",
     )
     external_offer_id = fields.Char(
         string="Offer ID",
         required=True,
         index=True,
         copy=False,
+        help="Артикул продавца (offer_id) на Ozon, обычно равен default_code. Уникален в рамках подключения; по нему Ozon находит карточку.",
     )
-    external_barcode = fields.Char(string="Штрихкод Ozon", copy=False)
-    external_name = fields.Char(string="Название на маркетплейсе", copy=False)
+    external_barcode = fields.Char(
+        string="Штрихкод Ozon",
+        copy=False,
+        help="Штрихкод карточки на Ozon. Заполняется из Ozon при импорте каталога; для новой карточки оставьте пустым — штрихкод товара уйдёт при публикации.",
+    )
+    external_name = fields.Char(
+        string="Название на маркетплейсе",
+        copy=False,
+        help="Название карточки в Ozon, только для чтения. Источник истины — Ozon.",
+    )
     marketplace_name = fields.Char(
         string="Название на Ozon",
         copy=False,
-        help="Если заполнено, используется вместо названия товара Odoo.",
+        help="Необязательное название для Ozon. Если заполнено, отправляется вместо названия товара Odoo.",
     )
-    description_category_id = fields.Integer(string="Категория Ozon", copy=False)
-    type_id = fields.Integer(string="Тип Ozon", copy=False)
+    description_category_id = fields.Integer(
+        string="Категория Ozon",
+        copy=False,
+        help="ID категории Ozon. Заполняется автоматически при выборе «Категория (справочник)»; можно ввести вручную.",
+    )
+    type_id = fields.Integer(
+        string="Тип Ozon",
+        copy=False,
+        help="ID типа товара Ozon. Заполняется автоматически при выборе «Категория (справочник)»; можно ввести вручную.",
+    )
     category_id = fields.Many2one(
         "retail.marketplace.category",
         string="Категория (справочник)",
         ondelete="set null",
         copy=False,
+        help="Категория/тип из справочника Ozon. При выборе заполняет поля «Категория Ozon» и «Тип Ozon».",
     )
-    moderation_state = fields.Char(string="Статус модерации", copy=False)
-    visibility = fields.Char(string="Видимость", copy=False)
-    archived = fields.Boolean(string="В архиве", copy=False)
+    moderation_state = fields.Char(
+        string="Статус модерации",
+        copy=False,
+        help="Статус модерации Ozon; обновляется по задачам карточки.",
+    )
+    visibility = fields.Char(
+        string="Видимость",
+        copy=False,
+        help="Текущая видимость на Ozon: OZON, SELECT, OZON_SELECT или NONE.",
+    )
+    archived = fields.Boolean(
+        string="В архиве",
+        copy=False,
+        help="Карточка в архиве Ozon; архивные карточки пропускаются при выгрузке остатков и цен.",
+    )
     vat_rate = fields.Selection(
         VAT_RATES,
         string="Ставка НДС",
         copy=False,
+        help="Ставка НДС карточки. Должна соответствовать налоговому режиму аккаунта Ozon, иначе Ozon вернёт vat_invalid.",
     )
-    sync_error = fields.Text(string="Ошибка синхронизации", copy=False)
-    last_synced_at = fields.Datetime(string="Синхронизировано", readonly=True, copy=False)
+    sync_error = fields.Text(
+        string="Ошибка синхронизации",
+        copy=False,
+        help="Последняя ошибка обмена с Ozon; очищается после успешной публикации.",
+    )
+    last_synced_at = fields.Datetime(
+        string="Синхронизировано",
+        readonly=True,
+        copy=False,
+        help="Время последнего успешного обмена с Ozon.",
+    )
     image_urls = fields.Text(
         string="Ссылки на изображения",
-        help="По одному публичному URL на строку, не более 50.",
+        help="Публичные URL изображений, по одному на строку, до 50. Ozon принимает только URL, не файлы.",
     )
-    primary_image_url = fields.Char(string="Главное изображение (URL)")
+    primary_image_url = fields.Char(
+        string="Главное изображение (URL)",
+        help="URL главного изображения. Должен входить в список изображений.",
+    )
     new_offer_id = fields.Char(
         string="Новый артикул",
         copy=False,
-        help="Заполните для смены артикула на маркетплейсе.",
+        help="Новый артикул для смены offer_id на Ozon. Заполните и нажмите «Сменить артикул».",
     )
     queued_update = fields.Boolean(string="Отложенное обновление", copy=False)
     product_id = fields.Many2one(
         "product.product",
         string="Товар",
         index=True,
+        help="Товар Odoo, связанный с карточкой. Обязателен для публикации, остатков и цен.",
     )
     conflict = fields.Boolean(string="Конфликт", readonly=True, copy=False)
     source = fields.Selection(
@@ -269,17 +316,48 @@ class RetailMarketplaceMapping(models.Model):
             sync_card_attributes(mapping)
         return True
 
+    def action_open_value_wizard(self):
+        self.ensure_one()
+        if not self.description_category_id or not self.type_id:
+            raise UserError(_("Сначала выберите категорию и тип Ozon."))
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Подобрать значение"),
+            "res_model": "retail.marketplace.attribute.value.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_mapping_id": self.id,
+                "active_id": self.id,
+                "active_model": self._name,
+            },
+        }
+
     def action_poll_tasks(self):
         from ..services.cards import poll_card_tasks
 
         count = poll_card_tasks(self)
         return True
 
+    @api.onchange("category_id")
+    def _onchange_category_id(self):
+        if self.category_id:
+            self.description_category_id = self.category_id.description_category_id
+            self.type_id = self.category_id.type_id
+
+    def _apply_category_values(self, vals):
+        if vals.get("category_id"):
+            category = self.env["retail.marketplace.category"].browse(vals["category_id"])
+            if category:
+                vals["description_category_id"] = category.description_category_id
+                vals["type_id"] = category.type_id
+        return vals
+
     @api.model_create_multi
     def create(self, vals_list):
         prepared = []
         for vals in vals_list:
-            vals = dict(vals)
+            vals = self._apply_category_values(dict(vals))
             if vals.get("product_id"):
                 vals.setdefault("source", "manual")
                 vals["conflict"] = False
@@ -287,6 +365,7 @@ class RetailMarketplaceMapping(models.Model):
         return super().create(prepared)
 
     def write(self, vals):
+        vals = self._apply_category_values(dict(vals))
         if vals.get("product_id"):
             vals = dict(vals, conflict=False)
             if "source" not in vals:

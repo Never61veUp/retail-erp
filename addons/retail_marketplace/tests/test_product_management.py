@@ -115,6 +115,68 @@ class TestMarketplaceProductManagement(MarketplaceCase):
         sync_categories(self.connection)
         self.assertEqual(len(self.connection.category_ids), 1)
 
+    def test_categories_are_loaded_from_nested_tree(self):
+        FakeAdapter.categories = [
+            {
+                "description_category_id": 10,
+                "category_name": "Root",
+                "type_id": 0,
+                "children": [
+                    {
+                        "description_category_id": 10,
+                        "category_name": "Root",
+                        "type_id": 20,
+                        "type_name": "Leaf type",
+                        "children": [],
+                    }
+                ],
+            }
+        ]
+        sync_categories(self.connection)
+        category = self.connection.category_ids.filtered(
+            lambda item: item.description_category_id == 10 and item.type_id == 20
+        )
+        self.assertTrue(category)
+        self.assertEqual(category.type_name, "Leaf type")
+
+    def test_sync_attributes_creates_required_rows(self):
+        self._prepare_catalog()
+        mapping = self._card()
+        mapping.action_sync_attributes()
+        required = mapping.category_id.attribute_ids.filtered("is_required")
+        self.assertTrue(required)
+        for attribute in required:
+            self.assertTrue(
+                mapping.attribute_ids.filtered(
+                    lambda line: line.attribute_id == attribute
+                )
+            )
+
+    def test_category_selection_fills_ozon_ids(self):
+        category = self.env["retail.marketplace.category"].create(
+            {
+                "connection_id": self.connection.id,
+                "description_category_id": 123,
+                "type_id": 456,
+                "name": "Category",
+                "type_name": "Type",
+            }
+        )
+        form_mapping = self.env["retail.marketplace.mapping"].new(
+            {"category_id": category.id}
+        )
+        form_mapping._onchange_category_id()
+        self.assertEqual(form_mapping.description_category_id, 123)
+        self.assertEqual(form_mapping.type_id, 456)
+
+        mapping = self._card(
+            category_id=category.id,
+            description_category_id=0,
+            type_id=0,
+        )
+        self.assertEqual(mapping.description_category_id, 123)
+        self.assertEqual(mapping.type_id, 456)
+
     def test_publish_requires_required_attribute(self):
         self._prepare_catalog()
         mapping = self._card()
