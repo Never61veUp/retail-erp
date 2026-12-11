@@ -111,6 +111,16 @@ class TestAttributeValueWizard(MarketplaceCase):
             2,
         )
 
+    def test_search_returns_reopen_action(self):
+        FakeAdapter.attribute_search_results = [
+            {"id": 501, "value": "Brand A", "info": ""}
+        ]
+        wizard = self._wizard(self.brand_line, query="Brand")
+        action = wizard.action_search()
+        self.assertEqual(action["res_model"], wizard._name)
+        self.assertEqual(action["res_id"], wizard.id)
+        self.assertEqual(action["target"], "new")
+
     def test_apply_value_and_replace(self):
         FakeAdapter.attribute_search_results = [
             {"id": 501, "value": "Brand A", "info": ""},

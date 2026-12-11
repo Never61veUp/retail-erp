@@ -85,6 +85,17 @@ class RetailMarketplaceAttributeValueWizard(models.TransientModel):
         for wizard in self:
             wizard.result_count = len(wizard.result_ids)
 
+    def _reopen(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Подобрать значение"),
+            "res_model": self._name,
+            "res_id": self.id,
+            "view_mode": "form",
+            "target": "new",
+        }
+
     def _search_values(self):
         self.ensure_one()
         line = self.line_id
@@ -117,7 +128,7 @@ class RetailMarketplaceAttributeValueWizard(models.TransientModel):
                     "result_ids": [(5, 0, 0)],
                 }
             )
-            return True
+            return self._reopen()
         mapping = line.mapping_id
         if not mapping.description_category_id or not mapping.type_id:
             raise UserError(_("Сначала выберите категорию и тип Ozon в карточке."))
@@ -134,7 +145,7 @@ class RetailMarketplaceAttributeValueWizard(models.TransientModel):
                     "result_ids": [(5, 0, 0)],
                 }
             )
-            return True
+            return self._reopen()
         cache_attribute_values(line.attribute_id, values)
         result_values = [
             (
@@ -156,7 +167,7 @@ class RetailMarketplaceAttributeValueWizard(models.TransientModel):
                 else _("Ничего не найдено."),
             }
         )
-        return True
+        return self._reopen()
 
     def _apply_line(self, dictionary_value_id, value):
         self.ensure_one()
